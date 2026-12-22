@@ -537,6 +537,18 @@
                            :let [entry (:entry e)]]
                        [id (set (mapcat candidates (concat (:integrant/refs entry) (:integrant/composite-refs entry))))]))}))
 
+(defn- own-components [entities]
+  (filter (fn [[_ e]] (some #(= kind (:kind %)) (:definitions e))) entities))
+
+(defn- names
+  "{key #{id}}: the keys a ref finds a configured component by besides its
+   id, being what it derives from, and those :provided lists, which nothing
+   read configures."
+  [entities opts]
+  (apply merge-with into (zipmap (get-in opts [:integrant :provided]) (repeat #{}))
+         (for [[id ks] (:lineage (ref-graph (own-components entities))), k (disj ks id)]
+           {k #{id}})))
+
 (defn- checks
   "- :ref-to-undefined (warning): a component refers to a key no config
      read defines, directly or as a composite key's parent, that no
@@ -847,4 +859,6 @@
                                     [(if (#{:unknown :rebound} k) k (vec (get (:integrant/ref-keys entry) k))) callees]))
                      (:integrant/init-key entry) [])))
    ;; what each component's refs resolve to, as integrant resolves them
-   :pack/depends (fn [entities] (:edges (ref-graph (filter (fn [[_ e]] (some #(= kind (:kind %)) (:definitions e))) entities))))})
+   :pack/depends (fn [entities] (:edges (ref-graph (own-components entities))))
+   ;; so a rule's :resolves finds a component by what it derives from
+   :pack/names names})

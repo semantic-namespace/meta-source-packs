@@ -330,7 +330,23 @@
                               "               :db ^:displace #ig/ref :app/db}\n"
                               " :app/mw {}\n :app/db {}}\n")})]
         (check "integrant: duct's merge metadata on a tag (^:replace #ig/ref) reads"
-               (and (zero? (or (:not-read r) 0)) (empty? (:refs r))))))
+               (and (zero? (or (:not-read r) 0)) (empty? (:refs r)))))
+      (let [dir (str (fs/create-temp-dir))
+            put (fn [f s] (fs/create-dirs (fs/parent (str dir "/" f))) (spit (str dir "/" f) s))]
+        (put "resources/config.edn" "{[:app/db :app.db/postgres] {}\n :app.cache/redis {}}\n")
+        (put "src/app/cache.clj" (str "(ns app.cache (:require [integrant.core :as ig]))\n"
+                                      "(derive :app.cache/redis :app/cache)\n"
+                                      "(defmethod ig/init-key :app.cache/redis [_ v] v)\n"))
+        (put "registry/fns.edn" (str "{:fn/ok {:fn/deps [:app/db :app.db/postgres :app/cache :app/logger]}\n"
+                                     " :fn/typo {:fn/deps [:app/dbb]}}\n"))
+        (put "rules/r.edn" "{:r/deps {:when {:has :fn/deps} :require [{:resolves :fn/deps}]}}\n")
+        (check "integrant: a rule's :resolves finds a component by a composite key's other keyword, a derive's parent and :provided; not a misspelled one"
+               (= [[:fn/typo [:app/dbb]]]
+                  (map (juxt :dev-id :offenders)
+                       (problems (index/build {:root dir :src ["src"] :registry ["registry"] :rules ["rules"]
+                                               :packs {:integrant {:configs ["resources"] :provided [:app/logger]}}})
+                                 :rule-violated))))
+        (fs/delete-tree dir)))
 
 
 ))

@@ -282,6 +282,9 @@ Each config key becomes a component, in the pack's own vocabulary:
   `[:password.slack/webhook :app/rotable-password]` when every password shares
   the second. Projects write them both ways round. When the config doesn't single
   one out, the last keyword is the name.
+- A rule's `:resolves` finds a component by any key a ref would: its id, a
+  composite key's other keywords, what it derives from. A key `:provided`
+  lists resolves too.
 - A duct profile key (`:duct.profile/base {...}`) holds components, each read
   as one with `:integrant/profiles`.
 - A config's system may sit under one of its keys, as an aero config often
