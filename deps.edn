@@ -1,4 +1,4 @@
 ;; meta-source's packs for Clojure libraries, as a library: a project names it
 ;; in meta-source.edn's :deps, and enables a pack under :packs.
 {:paths ["src" "resources"]
- :deps {io.github.semantic-namespace/meta-source {:git/url "https://github.com/semantic-namespace/meta-source" :git/sha "8032469a3989cfc6da5c989d289f924cbb28ca8a"}}}
+ :deps {io.github.semantic-namespace/meta-source {:git/url "https://github.com/semantic-namespace/meta-source" :git/sha "c1ba9cf1412cad6d3c2776278ed82db90ad1c94b"}}}
